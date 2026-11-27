@@ -25,16 +25,14 @@ if str(heroes_platform_path) not in sys.path:
 from heroes_platform.heroes_telegram_mcp.session_manager import create_telegram_session  # type: ignore
 
 
-async def create_new_session():
-    """Create a new Telegram session token for default profile (ikrasinsky)"""
-    print("INFO: Starting Telegram session token update...")
+async def create_new_session(profile: str = "ikrasinsky"):
+    """Create a new Telegram session token for a registry-declared profile (default ikrasinsky)"""
+    print(f"INFO: Starting Telegram session token update for profile {profile}...")
 
-    # Use default profile (ikrasinsky)
-    success, session_string, error = await create_telegram_session("ikrasinsky")
+    success, _session_string, error = await create_telegram_session(profile)
 
     if success:
-        print("SUCCESS: Session token created and saved!")
-        print(f"INFO: Session token: {session_string[:50] if session_string else 'N/A'}...")
+        print("SUCCESS: Session token created and saved to keychain (value not printed).")
         return True
     else:
         print(f"ERROR: {error}")
@@ -48,7 +46,8 @@ async def main():
     print("and update it in the keychain.")
     print()
 
-    success = await create_new_session()
+    profile = sys.argv[1] if len(sys.argv) > 1 else "ikrasinsky"
+    success = await create_new_session(profile)
 
     if success:
         print()
